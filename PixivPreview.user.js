@@ -3,7 +3,7 @@
 // @namespace       Pixiv
 // @description     Enlarged preview of arts and manga on mouse hovering. Extended history for non-premium users. Auto-Pagination on Following and Users pages. Click on image preview to open original art in new tab, or MMB-click to open art illustration page, Alt+LMB-click to add art to bookmarks, Ctrl+LMB-click for saving originals of artworks. The names of the authors you are already subscribed to are highlighted with green. Settings can be changed in proper menu.
 // @author          NightLancerX
-// @version         4.19
+// @version         4.20
 // @match           https://www.pixiv.net/bookmark_new_illust*
 // @match           https://www.pixiv.net/discovery*
 // @match           https://www.pixiv.net/ranking.php*
@@ -1008,7 +1008,7 @@
         if (!currentSettings['ENABLE_AUTO_PAGINATION'] || ![0,2,7].includes(PAGETYPE)) return -1;
 
         let pageCount = location.href.match(/(?<=[?|&]p=)\d+/)?.[0] || 1;
-        let mode = location.href.match(/r18/)?.[0] || "All";
+        let mode = location.href.match(/r18/)?.[0] || "all";
         let maxPageCount = 35; //limit for Following is 35 pages
 
         let authorId = location.href.match(/(?<=users\/)\d+/)?.[0];
@@ -1027,7 +1027,8 @@
         let mangaCount = document.createElement('div');
             mangaCount.className = "page-count";
             mangaCount.innerHTML = `<span></span>`;
-        if (!art.querySelector('span')) art.querySelector('[href]').appendChild(mangaCount);
+        art.querySelector('[data-gtm-user-id] div:not(:has(img))')?.remove();            //middleware spam div -> All - forEach
+        art.querySelector('[href]').appendChild(mangaCount);
         art.querySelectorAll('img').forEach(el => el.src='');
         art.classList.add("paginated");
         //-------------------------------------------------------------------------------
@@ -1087,8 +1088,8 @@
               let fragment = new DocumentFragment();
               Array.prototype.forEach.call(response.body?.thumbnails?.illust || Object.values(response.body.works).reverse(), (obj) => {
                 let el = art.cloneNode(true);
-                if (obj.pageCount > 1) [...(el.querySelectorAll('span'))].pop().textContent = obj.pageCount;
-                else $(el.querySelector('span')).parents('a > div')[0].remove();
+                if (obj.pageCount > 1) el.querySelector('.page-count span').textContent = obj.pageCount;
+                else el.querySelector('.page-count').remove();
                 //-----------------------------------------------------------------------
                 let s = el.querySelector('[href]').href.match('/en/')?.[0] || '/';
                 let hrefs = el.querySelectorAll('[href]');
